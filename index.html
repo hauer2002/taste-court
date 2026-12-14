@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>豆瓣品味审判庭 · 开庭入口</title>
+<style>
+:root{--paper:#f5eddb;--ink:#29261f;--soft:#6a6050;--line:#bbaa86;--card:#fff9eb;--accent:#91392e}*{box-sizing:border-box}
+body{background:linear-gradient(120deg,#e7dac0,var(--paper) 34%,#fbf4e4);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{width:min(1020px,100% - 32px);margin:clamp(18px,5vw,54px) auto}header,footer{border-top:4px double var(--ink);padding:10px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--soft)}header{border-bottom:1px solid var(--ink);font-size:13px;letter-spacing:.12em;font-weight:700}.stamp{color:var(--accent)}
+.intro{display:grid;grid-template-columns:1fr 170px;align-items:center;gap:18px;padding:24px 0}.intro h1{font:900 clamp(36px,8.6vw,87px)/1.08 SimSun,"Songti SC",serif;letter-spacing:-.05em;margin:5px 0 12px}.intro p{margin:0;color:var(--soft)}.seal{justify-self:center;border:6px double var(--accent);color:var(--accent);border-radius:50%;display:grid;place-content:center;width:136px;aspect-ratio:1;text-align:center;transform:rotate(-10deg);font:bold 24px/1.45 serif}
+.card{background:var(--card);border:1px solid var(--line);padding:clamp(14px,2.1vw,24px);margin:0 0 13px}.ruling{border-top:3px solid var(--accent)}h2,h3{margin:0 0 8px;line-height:1.35}p{margin:0 0 9px}.buttonRow{display:flex;align-items:center;gap:8px}.buttonRow input{flex:1;min-width:120px}input,button{font:inherit}input:not([type=checkbox]){padding:10px 12px;background:var(--paper);border:1px solid var(--line);color:var(--ink);width:100%}button{background:var(--accent);color:#fff;border:1px solid var(--accent);padding:10px 16px;cursor:pointer;min-width:88px}button:disabled{opacity:.6;cursor:wait}input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b56e33;outline-offset:3px}.consent{display:flex;gap:8px;margin:12px 0 8px;align-items:baseline}.consent input{accent-color:var(--accent)}.meta{color:var(--soft);font-size:13px}.state{font-weight:700;color:var(--accent);margin:7px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}.grid .card{margin:0}.tag{display:block;color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.1em}a{color:var(--accent);text-underline-offset:3px}.source{display:block;font-size:13px;margin-top:8px}details{border-top:1px dashed var(--line);padding:6px 0;margin-top:8px}summary{cursor:pointer;font-weight:700}.foot{padding-top:10px;margin-top:16px}[hidden]{display:none!important}
+@media(max-width:560px){main{width:calc(100% - 22px);margin-top:12px}.intro{grid-template-columns:minmax(0,1fr) 68px;gap:8px}.seal{width:64px;font-size:12px;border-width:4px}.buttonRow{flex-wrap:wrap}.intro h1{font-size:clamp(33px,9vw,52px)}}
+</style></head>
+<body><main><header><span>品味审判庭 / 个案登记处</span><span class="stamp">公开订阅 · 试行版</span></header>
+<section class="intro"><div><h1>请出示<br>你的豆瓣 ID</h1><p>本庭只收证物，不颁高级审美证书。</p></div><div class="seal" aria-hidden="true">今日<br>开庭</div></section>
+<form id="admit" class="card"><h2>立案</h2><label for="id">豆瓣 ID 或个人主页链接</label><div class="buttonRow"><input id="id" required maxlength="350" placeholder="例如：你的 ID，或豆瓣个人主页链接" autocapitalize="off" spellcheck="false" autocomplete="off"><button id="submit" type="submit">开庭</button></div><label class="consent"><input id="consent" type="checkbox" required>这是我自己的账号。我同意读取一次公开订阅，生成只给我看的判词。</label>
+<p class="meta">不登录豆瓣，不读完整收藏页，不查私密记录，应用不留存账号、短评或判词。公开订阅只是一小段时间线，未出现的媒介不能据此评断。</p><p class="state" id="status" role="status"></p></form>
+<section id="case" hidden aria-labelledby="title"><article class="card ruling"><span class="tag">一案一审 / 临时判词</span><h2 id="title" tabindex="-1"></h2><p id="body"></p><p id="score"></p><p class="meta" id="coverage"></p><p class="meta">证据分满分 10：已出现的媒介最多 4 分，有高低分对照最多 2 分，带短评最多 2 分，有可核对作品资料最多 2 分。不是用户品味等级。</p></article><h2>证物清单</h2><div id="cards" class="grid"></div></section>
+<footer class="foot"><span>第三方实验原型，与豆瓣无隶属关系。</span><a href="https://www.douban.com/about/agreement" target="_blank" rel="noreferrer noopener">豆瓣使用协议 ↗</a></footer>
+</main><script>
+const $=id=>document.getElementById(id);
+const add=(node,tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;node.append(e);return e;};
+const link=(node,url,label)=>{const e=add(node,'a',label,'source');e.href=url;e.target='_blank';e.rel='noopener noreferrer';return e;};
+$('admit').addEventListener('submit',async event=>{
+ event.preventDefault();$('case').hidden=true;$('submit').disabled=true;$('status').textContent='正在向公开订阅取证…';
+ try{
+  const response=await fetch('/api/case',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:$('id').value,consent:$('consent').checked})});
+  const d=await response.json();if(!response.ok)throw Error(d.error||'这次没有读到订阅。');
+  $('title').textContent=d.ruling.headline;$('body').textContent=d.ruling.body;
+  $('score').textContent=d.ruling.evidenceScore===null?'证据分暂不评。':'本次证据分：'+d.ruling.evidenceScore+' / 10';
+  $('coverage').textContent='订阅显示 '+d.feedItems+' 条更新，采纳 '+d.records.length+' 条已完成标记，跳过 '+d.skipped+' 条愿望或无法确认的记录。';
+  $('cards').replaceChildren();
+  for(const x of d.records){
+   const card=add($('cards'),'article','','card');add(card,'span',x.kind+(x.date?' / '+x.date:''),'tag');add(card,'h3',x.title);
+   add(card,'p',x.stars===null?'未读取到个人评分':'个人评分：'+'★'.repeat(x.stars)+'☆'.repeat(5-x.stars));
+   if(x.review)add(card,'p','本人短评：'+x.review);
+   if(x.work){const det=add(card,'details','');add(det,'summary','看作品本身');add(det,'p',x.work.detail);link(det,x.work.source,x.work.name+' ↗');}
+   else add(card,'p','这部暂无核对过的作品资料，不自动编评论。','meta');
+   link(card,x.url,'豆瓣作品页 ↗');
+  }
+  $('case').hidden=false;$('status').textContent='已开庭。';$('title').focus();
+ }catch(e){$('status').textContent=e.message||'没有读到结果。';}
+ finally{$('submit').disabled=false;}
+});
+</script></body></html>
