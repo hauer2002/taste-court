@@ -1,6 +1,6 @@
 # 品味审判庭 · ID 入口 v0.4
 
-**[在线开庭](https://taste-court.ornatebison5.chatgpt.site/)** · 托管页面可能要求先登录 ChatGPT。这里只读近期公开 RSS，不抓全库。
+**[在线开庭](https://taste-court.ornatebison5.chatgpt.site/)** · 已实测无需登录 ChatGPT 或豆瓣。这里只读近期公开 RSS，不抓全库。
 
 也可以本地运行：安装 Node.js 22 或以上，解压全部文件。
 Windows 双击 `启动审判庭.cmd`，若刚打开的页提示连不上，等终端显示地址后刷新。
