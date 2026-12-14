@@ -1,10 +1,29 @@
 # 品味审判庭
 
-**[在线开庭](https://taste-court.ornatebison5.chatgpt.site/)** · 输入你的豆瓣 ID，不用登录。
+你给了五星，豆瓣只给了六分。今天这案子，谁该坐被告席？
 
-最近给哪部作品五星？哪一票和大众最不一样？这里把你的近期标记做成一份带证据的戏谑判词。
+**[在线开庭](https://taste-court.ornatebison5.chatgpt.site/)** · 不用登录
 
-- **在线版**：只读近期公开 RSS，不看私密记录，也不抓全库。
-- **叛逆度试算**：[下载 HTML](https://raw.githubusercontent.com/hauer2002/taste-court/main/rebellion/index.html)（右键另存为）。浏览器打开后，填个人星级和豆瓣均分，看看你在哪部电影上和大众差最远。初始数据是虚构示例。想从 ID 填入个人星级，可[启动本地版](docs/运行和部署.md)；大众均分和人数仍手动填。
+**输入豆瓣 ID → 读取近期公开标记 → 生成一份品味判词**
+
+**叛逆度试算**：[下载 HTML](https://raw.githubusercontent.com/hauer2002/taste-court/main/rebellion/index.html)（右键另存为），用浏览器打开。先玩虚构示例，也可以填自己的评分，看看哪一票和大众差最远。
+
+<details>
+<summary>在线开庭会读哪些记录？</summary>
+
+只读近期公开 RSS，不读私密记录，也不抓取完整历史。在线判词和叛逆度试算是两个入口。
+
+</details>
+
+<details>
+<summary>叛逆度怎么算？哪些电影不计入？</summary>
+
+把你的星级乘以 2，再减去同一部电影的豆瓣均分。正数是你比大众更喜欢，负数是你比大众更不买账。把各部电影的分差取绝对值再平均，就是叛逆度。
+
+没有个人评分、没有可用大众评分，或大众评分人数不足 500 的电影不计入；符合条件的电影至少有 3 部才显示总分。
+
+[本地版](docs/运行和部署.md)可用豆瓣 ID 导入近期个人星级；大众均分和评分人数仍需手动填。
+
+</details>
 
 [本地运行与部署](docs/运行和部署.md)
