@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>品味审判庭 · 叛逆度试算</title>
+<style>
+:root{--paper:#f7efdb;--card:#fff9ea;--ink:#2a261f;--line:#b7a482;--red:#943b2c;--muted:#675b48}*{box-sizing:border-box}body{margin:0;background:linear-gradient(115deg,#e9ddc2,var(--paper),#fbf3e4);color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1050px;margin:30px auto;padding:0 15px}header,footer{border-top:4px double var(--ink);padding:9px 0;color:var(--muted);font-size:13px}header{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);letter-spacing:.08em;gap:12px}h1{font:900 clamp(40px,8vw,78px)/1.1 SimSun,"Songti SC",serif;margin:24px 0 5px;letter-spacing:-.06em}h2{font-size:25px;margin:16px 0 5px}p{margin:3px 0 12px}.muted{color:var(--muted);font-size:14px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.meter,.row{background:var(--card);border:1px solid var(--line);padding:12px}.meter{border-top:3px solid var(--red)}.meter strong{display:block;font-size:22px}.row{display:grid;grid-template-columns:1.55fr .6fr .7fr .7fr .7fr auto;gap:9px;align-items:center;margin-bottom:7px}label small,.sub{display:block;color:var(--muted);font-size:12px}.delta{font-weight:750;color:var(--red)}input,button{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);min-height:40px;padding:6px 9px}input{width:100%;min-width:0}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.primary{background:var(--red);color:white;border-color:var(--red)}footer{margin-top:15px}@media(max-width:700px){.metrics{grid-template-columns:1fr}.row{grid-template-columns:repeat(2,minmax(0,1fr))}.row>label:first-child{grid-column:1/-1}main{margin:14px auto}}
+</style></head><body><main><header><span>品味审判庭 / 评分对照室</span><span id="mode">虚构示例</span></header><h1>哪一票最叛逆？</h1><p>个人星级乘 2，再减掉同一部电影的豆瓣均分。数值越远，意见越不一样。</p>
+<section class="metrics" aria-live="polite"><article class="meter">平均分歧<strong id="mag"></strong><span class="muted" id="size"></span></article><article class="meter">整体打分<strong id="bias"></strong><span class="muted">正负号分别代表比大众给得高、给得低。</span></article><article class="meter">最不同的两张票<strong id="up"></strong><span class="muted" id="down"></span></article></section>
+<h2>电影评分</h2><p class="muted">示例片名和分数均为虚构。替换成自己的评分和查到的豆瓣均分，也可以清空从头填。</p>
+<div id="rows"></div><div class="actions"><button class="primary" id="add">加一部</button><button id="clear">清空</button><button id="demo">恢复示例</button></div>
+<footer>仅本机计算，不连接豆瓣，也不保存输入。至少 500 人评价才计入汇总；不到 3 部可比电影就只显示单片差值。分歧度是平均绝对分差，不是品味排名。</footer>
+</main><script>
+const MOCK=[['无人售票窗',5,7.2,4000],['月球收据',2,8.6,12000],['猫的午休',4,8.1,8800],['第七把椅子',3,7.5,180]];
+const $=id=>document.getElementById(id), gap=m=>m.s*2-m.a;
+const eligible=m=>Number.isInteger(m.s)&&m.s>=1&&m.s<=5&&Number.isFinite(m.a)&&m.a>=0&&m.a<=10&&Number.isInteger(m.n)&&m.n>=500;
+const compare=all=>all.filter(eligible).map(m=>({...m,d:gap(m)})).sort((a,b)=>b.d-a.d);
+function summary(all){
+ const r=compare(all);const n=r.length;
+ return {n,mean:n>=3?r.reduce((v,m)=>v+Math.abs(m.d),0)/n:null,bias:n>=3?r.reduce((v,m)=>v+m.d,0)/n:null,hi:r[0]?.d>0?r[0]:null,lo:r.at(-1)?.d<0?r.at(-1):null};
+}
+if(typeof module==='object')module.exports={eligible,summary};
+const els=[];
+function make(parent,tag,text){const e=document.createElement(tag);if(text)e.textContent=text;parent.append(e);return e;}
+function field(row,caption,value,type,attrs={}){const lab=make(row,'label');make(lab,'small',caption);const inp=make(lab,'input');inp.type=type;for(const [k,v] of Object.entries(attrs))inp[k]=v;inp.value=value??'';inp.oninput=()=>{if($('mode').textContent==='虚构示例')$('mode').textContent='示例已编辑';show();};return inp;}
+function row(values=[]){
+ if(els.length>=40)return;
+ const k=make($('rows'),'article');k.className='row';
+ const m={k,t:field(k,'片名',values[0],'text',{maxLength:100}),s:field(k,'个人星级（1–5）',values[1],'number',{min:1,max:5,step:1}),a:field(k,'豆瓣均分（0–10）',values[2],'number',{min:0,max:10,step:.1}),n:field(k,'评价人数',values[3],'number',{min:0,step:1})};
+ const result=make(k,'div');m.delta=make(result,'span');m.delta.className='delta';m.sub=make(result,'span');m.sub.className='sub';
+ const remove=make(k,'button','删');remove.type='button';remove.setAttribute('aria-label','删除这部电影');remove.onclick=()=>{els.splice(els.indexOf(m),1);k.remove();show();};els.push(m);
+ return m;
+}
+const f=(x,digits=1)=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(digits);
+const numeric=e=>e.value.trim()===''?NaN:Number(e.value);
+function show(){
+ const v=els.map((m,i)=>{const x={t:m.t.value.trim()||'未命名电影 '+(i+1),s:numeric(m.s),a:numeric(m.a),n:numeric(m.n)};
+ const valid=Number.isInteger(x.s)&&x.s>=1&&x.s<=5&&Number.isFinite(x.a)&&x.a>=0&&x.a<=10;
+ m.delta.textContent=valid?f(gap(x)):'—';m.sub.textContent=eligible(x)?'计入汇总':valid?'人数未达 500 或未填':'缺有效星级或均分';return x;});
+ const z=summary(v);
+ $('mag').textContent=z.mean===null?'暂不计':z.mean.toFixed(2)+' 分';
+ $('size').textContent=z.n+' / '+v.length+' 部可比';
+ $('bias').textContent=z.bias===null?'样本不足':f(z.bias,2)+' 分';
+ $('up').textContent=z.hi?'最偏爱：'+z.hi.t+' '+f(z.hi.d):'暂无明显偏爱';
+ $('down').textContent=z.lo?'最不买账：'+z.lo.t+' '+f(z.lo.d):'暂无低于大众均分的可比记录';
+ $('add').disabled=els.length>=40;
+}
+function reset(demo){els.length=0;$('rows').replaceChildren();$('mode').textContent=demo?'虚构示例':'手工试算';(demo?MOCK:[[],[],[]]).forEach(v=>row(v));show();}
+$('add').onclick=()=>{const m=row();show();m?.t.focus();};$('clear').onclick=()=>reset(false);$('demo').onclick=()=>reset(true);reset(true);
+</script></body></html>
